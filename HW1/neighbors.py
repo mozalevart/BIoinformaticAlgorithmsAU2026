@@ -22,4 +22,3 @@ def neighbors(pattern: str, d: int) -> set[str]:
             neighborhood.add(pattern[0] + text)
 
     return neighborhood
-print(neighbors("ACG", 2)) 

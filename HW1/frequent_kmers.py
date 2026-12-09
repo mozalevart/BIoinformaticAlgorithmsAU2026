@@ -48,5 +48,3 @@ def frequent_words_with_mismatches_and_reverse_complements(
     most_frequent_patterns = {pattern for pattern, count in frequency_map.items() if count == max_count}
 
     return most_frequent_patterns
-
-print(frequent_words_with_mismatches_and_reverse_complements("ACGTTGCATGTCGCATGATGCATGAGAGCT", 4, 1))
