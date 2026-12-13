@@ -37,3 +37,46 @@ def profile_randomly_generated_kmer(
     weights = [exp(weight - largest) for weight in log_weights]
 
     return rng.choices(windows, weights=weights, k=1)[0]
+
+
+def profile_with_pseudocounts(
+    motifs: list[str], k: int
+) -> dict[str, list[float]]:
+    counts = {base: [1] * k for base in BASES}
+    for motif in motifs:
+        for j, base in enumerate(motif):
+            counts[base][j] += 1
+
+    total = len(motifs) + len(BASES)
+    return {
+        base: [count / total for count in row]
+        for base, row in counts.items()
+    }
+
+
+def score(motifs: list[str]) -> int:
+    return sum(
+        len(column) - max(column.count(base) for base in BASES)
+        for column in zip(*motifs)
+    )
+
+
+def gibbs_sampler(
+    dna: list[str], k: int, n_iterations: int, rng: random.Random
+) -> list[str]:
+    """Run one Gibbs sampling trajectory and return its best motifs."""
+    motifs = random_motifs(dna, k, rng)
+    best_motifs = motifs.copy()
+    best_score = score(best_motifs)
+
+    for _ in range(n_iterations):
+        i = rng.randrange(len(dna))
+        profile = profile_with_pseudocounts(motifs[:i] + motifs[i + 1:], k)
+        motifs[i] = profile_randomly_generated_kmer(dna[i], k, profile, rng)
+
+        current_score = score(motifs)
+        if current_score < best_score:
+            best_motifs = motifs.copy()
+            best_score = current_score
+
+    return best_motifs
