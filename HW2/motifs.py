@@ -80,3 +80,32 @@ def gibbs_sampler(
             best_score = current_score
 
     return best_motifs
+
+
+def repeated_gibbs_sampler(
+    dna: list[str],
+    k: int,
+    n_iterations: int,
+    n_restarts: int,
+    seed: int,
+) -> tuple[list[str], list[int]]:
+    """Run GibbsSampler repeatedly and return best motifs and all scores."""
+    if n_restarts < 1:
+        raise ValueError("n_restarts must be positive")
+
+    rng = random.Random(seed)
+    scores = []
+    best_motifs = []
+    best_score = float("inf")
+
+    for _ in range(n_restarts):
+        motifs = gibbs_sampler(dna, k, n_iterations, rng)
+        current_score = score(motifs)
+        scores.append(current_score)
+
+        if current_score < best_score:
+            best_motifs = motifs
+            best_score = current_score
+
+    return best_motifs, scores
+
