@@ -14,3 +14,29 @@
 - `git commit -m "MESSAGE"` — создать коммит
 - `git push` — отправить коммиты на GitHub
 - `git log --oneline` — посмотреть историю
+- `git branch NAME` — создать ветку
+- `git switch NAME` — перейти в другую ветку
+- `git switch -c NAME` — создать ветку и перейти в неё
+- `git merge BRANCH` — выполнить слияние
+- `git revert -m 1 HASH` — отменить merge-коммит относительно первого родителя
+- `git revert HASH` — отменить обычный коммит
+- `git log --oneline --graph --all` — показать историю и ветвление
+- `git branch -d NAME` — удалить локальную ветку
+- `git push origin --delete NAME` — удалить ветку на GitHub
+
+## Branching and revert
+
+### Состояние после первого слияния
+
+После слияния `5696919` в ветке `HW1` сохранился раздел Git commands и появился файл `HW1/neighbors.py` из ветки `testing`. Файл `HW1/reverse_complement.py` уже был в обеих ветках.
+
+### Состояние после отмены слияния
+
+Командой `git revert -m 1 5696919` я отменил изменения первого слияния. Коммит `84e8257` удалил `neighbors.py` из `HW1`. В ветке `testing` файл сохранился.
+
+### Результат повторного слияния
+
+1. Я ожидал, что в `HW1` появятся оба файла: `frequent_kmers.py` и `neighbors.py`.
+2. После слияния `8b4f3f6` появился `frequent_kmers.py`. Файл `neighbors.py` по-прежнему отсутствовал.
+3. Первый merge остался в истории `HW1`, поэтому Git уже считал коммит с `neighbors.py` слитым. Повторное слияние добавило только изменения, сделанные в `testing` после первого слияния.
+4. Я выполнил `git revert 84e8257`. Коммит `b15e883` отменил предыдущий revert и восстановил `neighbors.py`.
